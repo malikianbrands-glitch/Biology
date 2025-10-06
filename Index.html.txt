@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10 Biology – Learn Smartly</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, #ffffff, #e8f5e9);
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #4caf50;
+            color: white;
+            text-align: center;
+            padding: 1em;
+        }
+        #search-bar {
+            text-align: center;
+            margin: 1em;
+        }
+        #search-input {
+            padding: 0.5em;
+            width: 80%;
+            max-width: 400px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .card {
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin: 1em;
+            padding: 1em;
+            width: 200px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: scale(1.05);
+        }
+        .hidden {
+            display: none;
+        }
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 0.5em 1em;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0.5em;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #388e3c;
+        }
+        .question {
+            background: #f9f9f9;
+            padding: 1em;
+            margin: 1em 0;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .answer {
+            display: none;
+            padding: 0.5em;
+            background: #e8f5e9;
+            margin-top: 0.5em;
+            border-radius: 4px;
+        }
+        .show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        #content {
+            padding: 1em;
+            text-align: center;
+        }
+        @media (max-width: 600px) {
+            .card {
+                width: 90%;
+            }
+            #search-input {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>10 Biology – Learn Smartly</h1>
+    </header>
+    <div id="search-bar">
+        <input type="text" id="search-input" placeholder="Search questions...">
+    </div>
+    <div id="chapters" class="card-container">
+        <!-- Chapter cards will be added via JS -->
+    </div>
+    <div id="search-results" class="hidden" style="padding: 1em;"></div>
+    <div id="content" class="hidden">
+        <h2 id="chapter-title"></h2>
+        <button id="short-btn">Short Questions</button>
+        <button id="long-btn">Long Questions</button>
+        <div id="questions-list"></div>
+        <button id="back-btn">Back to Chapters</button>
+    </div>
+    <script>
+        const chapters = [
+            {
+                name: "Gaseous Exchange",
+                short: [
+                    { q: "What is gaseous exchange?", a: "The exchange of oxygen and carbon dioxide between an organism and its environment." },
+                    { q: "Differentiate between breathing and respiration.", a: "Breathing is the physical process of inhaling and exhaling air, while respiration is the biochemical process of releasing energy from food." },
+                    { q: "Name the respiratory organs in humans.", a: "Nose, pharynx, larynx, trachea, bronchi, bronchioles, and alveoli." },
+                    { q: "What are stomata? What is their function?", a: "Stomata are small openings on plant leaves; they allow gas exchange and transpiration." },
+                    { q: "How do aquatic animals respire?", a: "Through gills, which extract oxygen from water." },
+                    { q: "Define lenticels.", a: "Lenticels are porous tissues in plant bark for gas exchange." },
+                    { q: "What is cellular respiration?", a: "The process by which cells break down glucose to produce energy, CO2, and water." },
+                    { q: "Briefly explain the mechanism of gaseous exchange in plants.", a: "Gases diffuse through stomata in leaves and lenticels in stems during the day for photosynthesis and at night for respiration." },
+                    { q: "What are bronchioles?", a: "Small branches of bronchi in the lungs leading to alveoli." },
+                    { q: "What is the role of diaphragm in breathing?", a: "The diaphragm contracts to increase thoracic volume for inspiration and relaxes for expiration." }
+                ],
+                long: [
+                    { q: "Explain the mechanism of gaseous exchange in humans, describing the structure and function of the respiratory system.", a: "The respiratory system includes the nose (filters air), pharynx, larynx (voice box), trachea (windpipe), bronchi, bronchioles, and alveoli. Air is inhaled through the nose, passes through the trachea to the lungs. In alveoli, oxygen diffuses into the blood, and CO2 from blood to alveoli, then exhaled." },
+                    { q: "Describe the process of gaseous exchange in plants, focusing on the structures involved.", a: "In plants, gaseous exchange occurs through stomata on leaves for CO2 intake and O2 release during photosynthesis, and the opposite during respiration. Lenticels on woody stems and roots allow air circulation." },
+                    { q: "Explain the differences between aerobic and anaerobic respiration.", a: "Aerobic respiration requires oxygen, produces 38 ATP, CO2, and water. Anaerobic does not require oxygen, produces 2 ATP, and lactic acid or ethanol." },
+                    { q: "Discuss the various adaptations for gaseous exchange in different organisms.", a: "Humans: lungs with alveoli. Fish: gills. Insects: tracheal system. Plants: stomata and lenticels. Amphibians: skin and lungs." },
+                    { q: "Detail the process of breathing, including inspiration and expiration, and the muscles involved.", a: "Inspiration: Diaphragm contracts, intercostal muscles lift ribs, volume increases, pressure decreases, air enters. Expiration: Muscles relax, volume decreases, pressure increases, air exits." }
+                ]
+            },
+            {
+                name: "Homeostasis",
+                short: [
+                    { q: "What is homeostasis?", a: "Maintenance of a constant internal environment despite external changes." },
+                    { q: "Differentiate between osmoregulation and thermoregulation.", a: "Osmoregulation controls water and salt balance; thermoregulation controls body temperature." },
+                    { q: "Name the excretory organs in humans.", a: "Kidneys, skin, lungs, and liver." },
+                    { q: "What are nephrons? What is their function?", a: "Nephrons are functional units of the kidney; they filter blood to form urine." },
+                    { q: "How do plants excrete waste?", a: "Through stomata (gases), dropping leaves, and secreting resins or gums." },
+                    { q: "Define osmoregulation.", a: "The regulation of water and solute concentration in the body." },
+                    { q: "What is excretion?", a: "The removal of metabolic wastes from the body." },
+                    { q: "Briefly explain the mechanism of homeostasis in plants.", a: "Plants maintain water balance through transpiration and root absorption, and temperature by leaf orientation or closing stomata." },
+                    { q: "What is kidney?", a: "An organ that filters blood to remove wastes and regulate fluid balance." },
+                    { q: "What is the role of skin in thermoregulation?", a: "Sweat evaporation cools the body; vasoconstriction/dilation regulates heat loss." }
+                ],
+                long: [
+                    { q: "Explain the mechanism of homeostasis in humans, describing the structure and function of the excretory system.", a: "The excretory system includes kidneys, ureters, bladder, and urethra. Kidneys filter blood in nephrons via glomerular filtration, tubular reabsorption, and secretion to maintain water, salt, and pH balance." },
+                    { q: "Describe the process of homeostasis in plants, focusing on the structures involved.", a: "Plants use roots for water absorption, stomata for transpiration control, and vacuoles for storage to maintain osmotic balance." },
+                    { q: "Explain the differences between endotherms and ectotherms.", a: "Endotherms maintain constant body temperature internally (e.g., mammals); ectotherms rely on environmental heat (e.g., reptiles)." },
+                    { q: "Discuss the various adaptations for homeostasis in different organisms.", a: "Desert animals: concentrated urine. Plants: succulent tissues. Fish: gills for ion regulation. Birds: efficient kidneys." },
+                    { q: "Detail the process of urine formation, including filtration, reabsorption, and secretion.", a: "Filtration occurs in Bowman's capsule; reabsorption of water and nutrients in proximal tubule; secretion of wastes in distal tubule." }
+                ]
+            },
+            {
+                name: "Coordination and Control",
+                short: [
+                    { q: "What is coordination?", a: "The process by which organisms respond to stimuli through nervous and hormonal systems." },
+                    { q: "What are the types of coordination in organisms?", a: "Nervous coordination (fast, short-term) and chemical coordination (slow, long-term via hormones)." },
+                    { q: "What is the nervous system?", a: "A network of nerves and cells that transmit signals between parts of the body." },
+                    { q: "What are hormones?", a: "Chemical messengers produced by glands that regulate body functions." },
+                    { q: "What is the function of endocrine glands?", a: "To secrete hormones directly into the bloodstream." },
+                    { q: "What is a reflex arc?", a: "The pathway of a reflex action: receptor, sensory neuron, interneuron, motor neuron, effector." },
+                    { q: "What is the eye?", a: "The organ of vision that detects light and forms images." },
+                    { q: "What is the role of the ear in balance?", a: "The inner ear (vestibular system) detects head position and movement for balance." },
+                    { q: "What is the brain?", a: "The central organ of the nervous system that processes information and controls body functions." },
+                    { q: "What is the spinal cord?", a: "A bundle of nerves that transmits signals between the brain and body." }
+                ],
+                long: [
+                    { q: "Explain the nervous system in humans.", a: "Divided into central (brain, spinal cord) and peripheral (nerves). Brain has cerebrum (thinking), cerebellum (balance), medulla (vital functions). Spinal cord relays signals." },
+                    { q: "Describe the endocrine system.", a: "Includes glands like pituitary (master gland), thyroid (metabolism), adrenal (stress), pancreas (blood sugar). Hormones regulate growth, metabolism, reproduction." },
+                    { q: "Explain disorders of the nervous system.", a: "Epilepsy: seizures. Alzheimer's: memory loss. Parkinson's: tremors due to dopamine deficiency." },
+                    { q: "Discuss the role of hormones in coordination.", a: "Hormones like insulin control blood sugar, thyroxine regulates metabolism, adrenaline prepares for fight-or-flight." },
+                    { q: "Detail the structure and function of the human eye.", a: "Cornea refracts light, lens focuses, retina detects light with rods/cones, optic nerve sends signals to brain." }
+                ]
+            },
+            {
+                name: "Support and Movement",
+                short: [
+                    { q: "What is locomotion?", a: "The movement of an organism from one place to another." },
+                    { q: "What is the skeletal system?", a: "The framework of bones and cartilage that supports and protects the body." },
+                    { q: "Name the types of muscles.", a: "Skeletal (voluntary), smooth (involuntary), cardiac (heart)." },
+                    { q: "What is a joint?", a: "The point where two bones meet, allowing movement." },
+                    { q: "What is cartilage?", a: "A flexible connective tissue that cushions joints." },
+                    { q: "Define osteoporosis.", a: "A disease where bones become weak and brittle." },
+                    { q: "What is a tendon?", a: "A tough band connecting muscle to bone." },
+                    { q: "Briefly explain the mechanism of muscle contraction.", a: "Actin and myosin filaments slide past each other, shortening the muscle." },
+                    { q: "What is the role of the skeleton in support?", a: "Provides structure, protects organs, and anchors muscles." },
+                    { q: "What is arthritis?", a: "Inflammation of joints causing pain and stiffness." }
+                ],
+                long: [
+                    { q: "Explain the human skeletal system.", a: "Consists of 206 bones: axial (skull, spine, ribs) and appendicular (limbs, girdles). Functions: support, protection, movement, blood production." },
+                    { q: "Describe types of joints and their movements.", a: "Hinge (knee, elbow: flexion/extension), ball-and-socket (shoulder, hip: rotation), pivot (neck: rotation)." },
+                    { q: "Explain muscle types and functions.", a: "Skeletal: attached to bones for voluntary movement. Smooth: in organs for involuntary actions. Cardiac: in heart for pumping blood." },
+                    { q: "Discuss disorders of the skeletal system.", a: "Osteoporosis: bone loss. Arthritis: joint inflammation. Scoliosis: spine curvature." },
+                    { q: "Detail the role of antagonistic muscles in movement.", a: "Muscles work in pairs; one contracts (agonist) while the other relaxes (antagonist), e.g., biceps and triceps for arm movement." }
+                ]
+            },
+            {
+                name: "Reproduction",
+                short: [
+                    { q: "What is reproduction?", a: "The process by which organisms produce offspring." },
+                    { q: "Differentiate between asexual and sexual reproduction.", a: "Asexual: single parent, identical offspring. Sexual: two parents, genetic variation." },
+                    { q: "Name the reproductive organs in humans.", a: "Male: testes, penis. Female: ovaries, uterus." },
+                    { q: "What is pollination?", a: "Transfer of pollen from anther to stigma in plants." },
+                    { q: "How do plants reproduce asexually?", a: "Through vegetative propagation, spores, or budding." },
+                    { q: "Define fertilization.", a: "Fusion of male and female gametes to form a zygote." },
+                    { q: "What is binary fission?", a: "Asexual reproduction where an organism divides into two." },
+                    { q: "Briefly explain seed dispersal.", a: "Methods like wind, water, animals to spread seeds away from parent plant." },
+                    { q: "What is menopause?", a: "The end of menstrual cycles in females." },
+                    { q: "What is the role of hormones in reproduction?", a: "Testosterone in males for sperm production; estrogen/progesterone in females for ovulation and pregnancy." }
+                ],
+                long: [
+                    { q: "Explain sexual reproduction in humans.", a: "Involves gametes: sperm from testes, eggs from ovaries. Fertilization in fallopian tube, development in uterus." },
+                    { q: "Describe reproduction in flowering plants.", a: "Pollination, fertilization in ovary, seed formation, dispersal, germination." },
+                    { q: "Explain differences between self and cross pollination.", a: "Self: pollen from same plant, less variation. Cross: different plants, more variation." },
+                    { q: "Discuss asexual reproduction methods in organisms.", a: "Binary fission (amoeba), budding (hydra), fragmentation (starfish), parthenogenesis (some insects)." },
+                    { q: "Detail the menstrual cycle.", a: "Follicular phase: egg matures. Ovulation: egg release. Luteal phase: prepares uterus. Menstruation if no fertilization." }
+                ]
+            },
+            {
+                name: "Inheritance (Genetics)",
+                short: [
+                    { q: "What is genetics?", a: "The study of genes and heredity." },
+                    { q: "What is a gene?", a: "A segment of DNA that codes for a trait." },
+                    { q: "Differentiate between genotype and phenotype.", a: "Genotype: genetic makeup. Phenotype: observable traits." },
+                    { q: "What is Mendel's law of segregation?", a: "Alleles separate during gamete formation." },
+                    { q: "What is DNA?", a: "Deoxyribonucleic acid, the molecule carrying genetic information." },
+                    { q: "Define mutation.", a: "A change in DNA sequence." },
+                    { q: "What is a chromosome?", a: "A structure of DNA and proteins carrying genes." },
+                    { q: "Briefly explain Punnett square.", a: "A diagram to predict offspring genotypes." },
+                    { q: "What is dominant trait?", a: "A trait that masks the recessive one." },
+                    { q: "What is codominance?", a: "Both alleles express equally in phenotype." }
+                ],
+                long: [
+                    { q: "Explain Mendel's experiments on inheritance.", a: "Mendel crossed pea plants, observed traits like tall/short. Formulated laws of segregation and independent assortment." },
+                    { q: "Describe the structure of DNA.", a: "Double helix with nucleotides: adenine-thymine, guanine-cytosine pairs." },
+                    { q: "Explain monohybrid and dihybrid crosses.", a: "Monohybrid: one trait, 3:1 ratio. Dihybrid: two traits, 9:3:3:1 ratio." },
+                    { q: "Discuss genetic disorders.", a: "Down syndrome: extra chromosome 21. Hemophilia: X-linked bleeding disorder. Sickle cell anemia: mutated hemoglobin." },
+                    { q: "Detail DNA replication.", a: "Helicase unwinds DNA, polymerase adds nucleotides, forming two identical strands." }
+                ]
+            },
+            {
+                name: "Biotechnology",
+                short: [
+                    { q: "What is biotechnology?", a: "The use of living organisms to develop products." },
+                    { q: "What is genetic engineering?", a: "Modifying an organism's DNA." },
+                    { q: "Name applications of biotechnology.", a: "Medicine, agriculture, industry." },
+                    { q: "What is fermentation?", a: "Anaerobic conversion of sugars to alcohol or acid." },
+                    { q: "What is cloning?", a: "Producing identical copies of an organism." },
+                    { q: "Define GMO.", a: "Genetically Modified Organism." },
+                    { q: "What is insulin production in biotechnology?", a: "Using bacteria to produce human insulin." },
+                    { q: "Briefly explain PCR.", a: "Polymerase Chain Reaction: amplifies DNA segments." },
+                    { q: "What is tissue culture?", a: "Growing cells in artificial medium." },
+                    { q: "What is biofuel?", a: "Fuel from biological sources like ethanol." }
+                ],
+                long: [
+                    { q: "Explain the process of genetic engineering.", a: "Isolate gene, insert into vector, transfer to host, express the gene." },
+                    { q: "Describe applications in medicine.", a: "Vaccines, gene therapy, antibiotics, insulin production." },
+                    { q: "Explain fermentation technology.", a: "Used in bread, yogurt, beer. Microbes like yeast convert substrates." },
+                    { q: "Discuss ethical issues in biotechnology.", a: "GMO safety, cloning ethics, gene patenting." },
+                    { q: "Detail plant biotechnology.", a: "GM crops for pest resistance, higher yield, e.g., Bt cotton." }
+                ]
+            },
+            {
+                name: "Pharmacology",
+                short: [
+                    { q: "What is pharmacology?", a: "The study of drugs and their effects." },
+                    { q: "What is a drug?", a: "A substance that affects body function." },
+                    { q: "Name types of drugs.", a: "Antibiotics, analgesics, vaccines, sedatives." },
+                    { q: "What is addiction?", a: "Dependence on a drug." },
+                    { q: "What are antibiotics?", a: "Drugs that kill bacteria." },
+                    { q: "Define vaccine.", a: "A preparation to stimulate immunity." },
+                    { q: "What is hallucinogen?", a: "Drug causing hallucinations." },
+                    { q: "Briefly explain drug resistance.", a: "When microbes become immune to drugs." },
+                    { q: "What is aspirin?", a: "An analgesic and anti-inflammatory drug." },
+                    { q: "What is the role of narcotics?", a: "Pain relief but highly addictive." }
+                ],
+                long: [
+                    { q: "Explain sources of drugs.", a: "Plants (morphine), animals (insulin), minerals (antacids), synthetic (aspirin), microbes (penicillin)." },
+                    { q: "Describe antibiotics and their uses.", a: "Penicillin, tetracycline fight bacterial infections but not viruses." },
+                    { q: "Explain vaccines and immunization.", a: "Vaccines contain weakened pathogens to build immunity, e.g., polio, measles." },
+                    { q: "Discuss drug addiction and effects.", a: "Causes physical/psychological dependence, health issues like liver damage, social problems." },
+                    { q: "Detail synthetic drugs.", a: "Chemically produced, e.g., paracetamol for pain, sulfonamides for infections." }
+                ]
+            },
+            {
+                name: "Environmental Biology (Ecology)",
+                short: [
+                    { q: "What is ecology?", a: "The study of interactions between organisms and environment." },
+                    { q: "What is an ecosystem?", a: "A community of organisms and their physical environment." },
+                    { q: "Name levels of ecological organization.", a: "Individual, population, community, ecosystem, biosphere." },
+                    { q: "What is a food chain?", a: "A linear sequence of organisms where each feeds on the previous." },
+                    { q: "What is symbiosis?", a: "Close interaction between two species." },
+                    { q: "Define biodiversity.", a: "Variety of life in an area." },
+                    { q: "What is predation?", a: "One organism eats another." },
+                    { q: "Briefly explain nutrient cycling.", a: "Recycling of nutrients like carbon, nitrogen through ecosystems." },
+                    { q: "What is a biome?", a: "A large community classified by climate and vegetation." },
+                    { q: "What is succession?", a: "Gradual change in ecosystem over time." }
+                ],
+                long: [
+                    { q: "Explain components of an ecosystem.", a: "Biotic (living: producers, consumers, decomposers) and abiotic (non-living: soil, water, climate)." },
+                    { q: "Describe food webs and energy flow.", a: "Interconnected food chains; energy flows from producers to consumers, 10% transfer per level." },
+                    { q: "Explain types of symbiotic relationships.", a: "Mutualism (both benefit), commensalism (one benefits, other unaffected), parasitism (one benefits, other harmed)." },
+                    { q: "Discuss population dynamics.", a: "Factors like birth rate, death rate, immigration, emigration affecting population size." },
+                    { q: "Detail nitrogen cycle.", a: "Nitrogen fixation by bacteria, nitrification, assimilation, denitrification." }
+                ]
+            },
+            {
+                name: "Man and His Environment",
+                short: [
+                    { q: "What is pollution?", a: "Introduction of harmful substances into the environment." },
+                    { q: "What is deforestation?", a: "Clearing of forests leading to habitat loss." },
+                    { q: "Name types of pollution.", a: "Air, water, soil, noise." },
+                    { q: "What is global warming?", a: "Increase in Earth's temperature due to greenhouse gases." },
+                    { q: "What is acid rain?", a: "Rain with low pH due to pollutants like SO2, NO2." },
+                    { q: "Define conservation.", a: "Protection and management of natural resources." },
+                    { q: "What is ozone depletion?", a: "Thinning of ozone layer due to CFCs." },
+                    { q: "Briefly explain eutrophication.", a: "Excess nutrients in water causing algal blooms and oxygen depletion." },
+                    { q: "What is sustainable development?", a: "Development meeting current needs without compromising future." },
+                    { q: "What is overpopulation?", a: "Excessive human population straining resources." }
+                ],
+                long: [
+                    { q: "Explain air pollution and its effects.", a: "Caused by smoke, gases; effects: respiratory diseases, global warming, acid rain." },
+                    { q: "Describe water pollution sources and control.", a: "Sources: industrial waste, sewage. Control: treatment plants, regulations." },
+                    { q: "Explain the greenhouse effect.", a: "Gases like CO2 trap heat; enhanced by human activities leading to climate change." },
+                    { q: "Discuss conservation strategies.", a: "Protected areas, reforestation, recycling, sustainable farming." },
+                    { q: "Detail impacts of human activities on environment.", a: "Deforestation: soil erosion. Pollution: health issues. Overhunting: extinction." }
+                ]
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const chaptersDiv = document.getElementById('chapters');
+            chapters.forEach((ch, index) => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.textContent = ch.name;
+                card.addEventListener('click', () => showChapter(index));
+                chaptersDiv.appendChild(card);
+            });
+
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', handleSearch);
+
+            document.getElementById('back-btn').addEventListener('click', backToChapters);
+        });
+
+        function showChapter(index) {
+            const ch = chapters[index];
+            document.getElementById('chapter-title').textContent = ch.name;
+
+            const shortBtn = document.getElementById('short-btn');
+            const longBtn = document.getElementById('long-btn');
+            shortBtn.onclick = () => showQuestions(ch.short, 'Short Questions');
+            longBtn.onclick = () => showQuestions(ch.long, 'Long Questions');
+
+            document.getElementById('chapters').classList.add('hidden');
+            document.getElementById('search-results').classList.add('hidden');
+            document.getElementById('content').classList.remove('hidden');
+            document.getElementById('search-bar').classList.add('hidden');
+        }
+
+        function showQuestions(questions, type) {
+            const list = document.getElementById('questions-list');
+            list.innerHTML = `<h3>${type}</h3>`;
+            questions.forEach(item => {
+                const div = document.createElement('div');
+                div.classList.add('question');
+                div.innerHTML = `<p>${item.q}</p><div class="answer">${item.a}</div>`;
+                div.addEventListener('click', () => {
+                    div.querySelector('.answer').classList.toggle('show');
+                });
+                list.appendChild(div);
+            });
+        }
+
+        function backToChapters() {
+            document.getElementById('chapters').classList.remove('hidden');
+            document.getElementById('content').classList.add('hidden');
+            document.getElementById('search-bar').classList.remove('hidden');
+            document.getElementById('questions-list').innerHTML = '';
+            document.getElementById('search-input').value = '';
+            handleSearch({ target: { value: '' } });
+        }
+
+        function handleSearch(e) {
+            const term = e.target.value.toLowerCase();
+            const results = document.getElementById('search-results');
+            results.innerHTML = '';
+            if (term) {
+                document.getElementById('chapters').classList.add('hidden');
+                results.classList.remove('hidden');
+                let hasResults = false;
+                chapters.forEach(ch => {
+                    const matchingShort = ch.short.filter(item => item.q.toLowerCase().includes(term));
+                    const matchingLong = ch.long.filter(item => item.q.toLowerCase().includes(term));
+                    const matching = [...matchingShort, ...matchingLong];
+                    if (matching.length > 0) {
+                        hasResults = true;
+                        results.innerHTML += `<h3>${ch.name}</h3>`;
+                        matching.forEach(item => {
+                            const div = document.createElement('div');
+                            div.classList.add('question');
+                            div.innerHTML = `<p>${item.q}</p><div class="answer">${item.a}</div>`;
+                            div.addEventListener('click', () => {
+                                div.querySelector('.answer').classList.toggle('show');
+                            });
+                            results.appendChild(div);
+                        });
+                    }
+                });
+                if (!hasResults) {
+                    results.innerHTML = '<p>No matching questions found.</p>';
+                }
+            } else {
+                document.getElementById('chapters').classList.remove('hidden');
+                results.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
